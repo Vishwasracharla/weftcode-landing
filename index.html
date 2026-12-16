@@ -65,8 +65,8 @@
       <div class="container problem__pin">
         <div class="problem__text">
           <h2 class="h2">Every message re&#8209;sends everything.</h2>
-          <p class="lede">Claude Code replays the whole chat on every call: each prompt, every file it read, every command’s output, every step of narration. The pile grows with each turn, and every call carries all of it again.</p>
-          <p class="fact">One real first request, measured: <strong>7.4K</strong> characters of system prompt and <strong>43.8K</strong> of tool definitions, before your question.</p>
+          <p class="lede">Claude Code replays the whole chat on every call: every file it read, every command’s output, every line of narration.</p>
+          <p class="fact">One real first request: <strong>43.8K</strong> characters of tool definitions before your question.</p>
         </div>
         <figure class="stack" aria-label="The history Claude Code sends grows with each turn">
           <div class="stack__meter" aria-hidden="true"><span></span></div>
@@ -94,7 +94,7 @@
       <div class="container condense__pin">
         <div class="condense__text">
           <h2 class="h2">Each turn, kept in a few lines.</h2>
-          <p class="lede">From the second turn on, Weftcode hands Claude each earlier turn as one short entry: what you asked, its answer, and a log of what it read, ran and changed. Thinking and tool output stay out. The turn in progress is never touched.</p>
+          <p class="lede">Weftcode sends each earlier turn as one short entry: what you asked, the answer, and what changed.</p>
         </div>
         <div class="condense__stage" aria-label="A full turn condensed into one entry">
           <div class="raw">
@@ -123,7 +123,7 @@
       <div class="container cache__grid">
         <div>
           <h2 class="h2" data-reveal>Keep the cache for an hour.</h2>
-          <p class="lede" data-reveal>Weftcode asks Claude to keep the start of your conversation cached for an hour instead of five minutes. Every call that reuses it reads it back at a tenth of the input price.</p>
+          <p class="lede" data-reveal>An hour instead of five minutes. Every call after reads it back at a tenth of the price.</p>
         </div>
         <figure class="bars" aria-label="Price of input tokens, relative to normal input">
           <div class="bar">
@@ -151,7 +151,7 @@
       <div class="container sorted__pin">
         <div class="sorted__head">
           <h2 class="h2">Every reply, sorted.</h2>
-          <p class="lede">When a turn ends, its reply is sorted into what needs you, what was built, findings, next steps and fixes. Narration is dropped. The original is always one click away.</p>
+          <p class="lede">Each reply is split into what needs you, what was built, findings, next steps and fixes. Narration is dropped.</p>
         </div>
         <div class="sorted__stage">
           <figure class="reply" aria-label="Example reply, as Claude wrote it">
@@ -196,159 +196,24 @@
       </div>
     </section>
 
-    <!-- 6 · Accuracy: quotes checked word for word -->
-    <section class="verbatim">
-      <div class="container verbatim__inner">
-        <h2 class="display verbatim__head">No words put in Claude’s mouth.</h2>
-        <div class="verbatim__grid">
-          <p class="lede" data-reveal>Every sorted item carries a quote copied from the turn. Weftcode searches for each one in what Claude actually wrote, and any quote it can’t find is labelled as the sorter’s own wording.</p>
-          <blockquote class="quote" data-reveal>
-            <p><mark>“Lookup and rotation run in one transaction in src/auth/jwt.ts.”</mark></p>
-            <footer>Found word for word in the turn</footer>
-          </blockquote>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7 · Accuracy: importance sliders, live -->
-    <section class="tune" id="features">
-      <div class="container tune__grid">
-        <div>
-          <h2 class="h2" data-reveal>Turn the noise down.</h2>
-          <p class="lede" data-reveal>Each category has an importance slider from 1 to 5. Slide it and the trivia goes. Try it on an example reply.</p>
-        </div>
-        <div class="tune__demo" data-reveal>
-          <label class="tune__control">
-            <span>Show importance</span>
-            <input type="range" min="1" max="5" step="1" value="1" class="tune__range" aria-describedby="tune-count" />
-            <output class="tune__value">1+</output>
-          </label>
-          <ul class="tune__list">
-            <li data-importance="5"><span class="imp">5</span>Add the audit event to the dashboard?</li>
-            <li data-importance="5"><span class="imp">5</span>Atomic token rotation</li>
-            <li data-importance="4"><span class="imp">4</span>Family columns on sessions</li>
-            <li data-importance="4"><span class="imp">4</span>Revoked tokens were never checked</li>
-            <li data-importance="3"><span class="imp">3</span>Overlap window for key rotation</li>
-            <li data-importance="2"><span class="imp">2</span>16 existing session specs still pass</li>
-            <li data-importance="1"><span class="imp">1</span>Fixed a typo in its own test command</li>
-          </ul>
-          <p class="tune__count" id="tune-count" aria-live="polite">Showing all 7 items</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8 · Control: cards at three depths -->
-    <section class="asks">
-      <div class="container asks__grid">
-        <div class="asks__text">
-          <h2 class="h2" data-reveal>It asks. You answer, right there.</h2>
-          <p class="lede" data-reveal>Questions, plans to approve and permission requests show up as cards the moment Claude asks. Only you can answer them, and a dot on the tab says one is waiting.</p>
-          <ul class="modes" data-reveal aria-label="Permission levels">
-            <li>Full access</li><li>Read + Edit</li><li>Ask before shell</li><li>Read-only</li>
-          </ul>
-        </div>
-        <div class="asks__cards">
-          <div class="card card--q" data-depth="0.6">
-            <p class="card__title">Claude has a question</p>
-            <p class="card__body">Which token store should rotation use?</p>
-            <div class="card__opts"><span class="opt opt--on">Postgres</span><span class="opt">Redis</span></div>
-          </div>
-          <div class="card card--plan" data-depth="1.1">
-            <p class="card__title">Claude’s plan is ready for review</p>
-            <ol class="card__list"><li>Add family columns</li><li>Rotate in one transaction</li><li>Revoke on reuse</li></ol>
-            <div class="card__opts"><span class="opt opt--primary">Approve plan</span><span class="opt">Keep planning</span></div>
-          </div>
-          <div class="card card--perm" data-depth="0.25">
-            <p class="card__title">Claude wants to run a command</p>
-            <code class="card__code">pnpm test auth</code>
-            <div class="card__opts"><span class="opt opt--primary">Allow</span><span class="opt">Always allow</span><span class="opt">Deny</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 9 · Accuracy: Side Ask keeps the main thread clean -->
-    <section class="side">
-      <div class="container side__grid">
-        <svg class="side__art" viewBox="0 0 600 420" role="img" aria-label="A side question branches off the main chat and never joins it again">
-          <path class="side__main" d="M40 360 C 200 360, 300 360, 560 360" />
-          <path class="side__branch" d="M220 360 C 260 360, 300 300, 330 230 S 420 90, 540 80" />
-          <circle class="side__dot" cx="220" cy="360" r="7" />
-          <circle class="side__end" cx="540" cy="80" r="10" />
-          <text x="40" y="398" class="side__t">main chat</text>
-          <text x="420" y="58" class="side__t side__t--v">side question</text>
-        </svg>
-        <div>
-          <h2 class="h2" data-reveal>Ask on the side.</h2>
-          <p class="lede" data-reveal>Quick questions go to an off-record drawer, answered with the chat’s full context. Nothing comes back into the main chat, so Claude’s working context stays on your task.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10 · Never blocked: the switch at Claude's limit -->
-    <section class="relay">
-      <div class="container">
-        <h2 class="h2" data-reveal>Hit the limit. Keep going.</h2>
-        <p class="lede relay__lede" data-reveal>When Claude Code stops at its usage limit, the chat moves to Google’s Antigravity with everything so far and runs your request again. After the reset, your next message goes back to Claude.</p>
-        <ol class="relay__track">
-          <li><span class="relay__node"></span><strong>Claude Code</strong>working on your request</li>
-          <li><span class="relay__node relay__node--warn"></span><strong>Usage limit</strong>reached mid-turn</li>
-          <li><span class="relay__node relay__node--violet"></span><strong>Antigravity</strong>picks up the chat so far</li>
-          <li><span class="relay__node"></span><strong>Back to Claude</strong>after the limit resets</li>
-        </ol>
-        <p class="note" data-reveal>Needs the Antigravity CLI, agy. It can be turned off in Settings.</p>
-      </div>
-    </section>
-
-    <!-- 11 · Ownership: every token on your machine -->
-    <section class="own">
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee__row"><span>every prompt</span><img src="assets/weftcode-logo.png" alt="" /><span>every tool call</span><img src="assets/weftcode-logo.png" alt="" /><span>every token</span><img src="assets/weftcode-logo.png" alt="" /><span>every prompt</span><img src="assets/weftcode-logo.png" alt="" /><span>every tool call</span><img src="assets/weftcode-logo.png" alt="" /><span>every token</span><img src="assets/weftcode-logo.png" alt="" /></div>
-        <div class="marquee__row marquee__row--rev"><span>request</span><img src="assets/weftcode-logo.png" alt="" /><span>response</span><img src="assets/weftcode-logo.png" alt="" /><span>usage</span><img src="assets/weftcode-logo.png" alt="" /><span>request</span><img src="assets/weftcode-logo.png" alt="" /><span>response</span><img src="assets/weftcode-logo.png" alt="" /><span>usage</span><img src="assets/weftcode-logo.png" alt="" /></div>
-      </div>
-      <div class="container own__grid">
-        <div>
-          <h2 class="h2" data-reveal>Every token, yours to inspect.</h2>
-          <p class="lede" data-reveal>A local proxy on 127.0.0.1 records each API call with its request, response and token use, as plain files on your machine. Headers, and so your key, are never logged.</p>
-        </div>
-        <aside class="own__note" data-reveal>
-          <h3>What leaves your machine</h3>
-          <p>Your chats go to Anthropic, as with Claude Code. With Antigravity installed, sorting, Side Ask and the switch at the limit send the chat to Google.</p>
-        </aside>
-      </div>
-    </section>
-
     <!-- 12 · In the editor -->
     <section class="editor" id="editor">
       <div class="container">
         <h2 class="h2" data-reveal>Lives where you code.</h2>
         <div class="bento">
-          <article class="tile tile--wide" data-reveal>
+          <article class="tile" data-reveal>
+            <h3>Claude Code or Antigravity</h3>
+            <p>Works in VS Code, Antigravity, Cursor, Windsurf and VSCodium.</p>
+          </article>
+          <article class="tile" data-reveal>
             <h3>Add Selection to Chat</h3>
-            <p>Select code and press <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd> (<kbd>Cmd</kbd><kbd>Alt</kbd><kbd>L</kbd> on a Mac) to drop it in the composer.</p>
+            <p>Select code, press <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd>.</p>
           </article>
           <article class="tile" data-reveal>
             <h3>View diff</h3>
-            <p>Any changed file opens in the editor’s own diff.</p>
-          </article>
-          <article class="tile tile--wide" data-reveal>
-            <h3>Two agents, any VS Code editor</h3>
-            <p>Chat with Claude Code or Antigravity. Install it in VS Code, Antigravity, Cursor, Windsurf or VSCodium.</p>
-          </article>
-          <article class="tile" data-reveal>
-            <h3>Your theme</h3>
-            <p>Follows your editor’s light or dark theme.</p>
-          </article>
-          <article class="tile" data-reveal>
-            <h3>Keeps running</h3>
-            <p>Close the tab and the chat carries on. Reopen to pick it up.</p>
-          </article>
-          <article class="tile tile--wide" data-reveal>
-            <h3>Brings your chats</h3>
-            <p>Offers once to import the Claude Code chats already on your computer, and continues any of them where it left off.</p>
+            <p>Every change opens in the editor’s own diff.</p>
           </article>
         </div>
-        <p class="note" data-reveal>Needs Claude Code installed. Sign in with an API key, or use your existing claude login. The Antigravity CLI, agy, is optional: it adds Antigravity chats, reply sorting and Side Ask.</p>
       </div>
     </section>
 
@@ -367,7 +232,7 @@
             <code>ext install weftcode.weftcode</code><span class="cmd__state">Copy</span>
           </button>
         </div>
-        <p class="note">Paste the command into VS Code’s Quick Open (<kbd>Ctrl</kbd><kbd>P</kbd>).</p>
+        <p class="note">Needs Claude Code installed.</p>
       </div>
     </section>
   </main>

@@ -16,6 +16,6 @@ Upload the folder as it is to any static host, such as GitHub Pages, Netlify, Ve
 
 ## Files
 
-- `index.html`: the content, as 13 sections that tell the story.
+- `index.html`: the content, as seven sections that tell the story.
 - `styles.css`: the design tokens are at `:root`.
 - `main.js`: the scroll animation and the hero canvas. With scripting off or reduced motion, the page shows everything without animating.

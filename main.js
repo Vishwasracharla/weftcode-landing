@@ -13,7 +13,6 @@
   window.__weftReady = true;
 
   // Pieces that work with or without the animation library.
-  const tune = initTune();
   initCopy();
   const nav = $('.nav');
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
@@ -56,12 +55,6 @@
     if (wide) { problemPinned(); condensePinned(); sortedPinned(); }
     else { problemSimple(); condenseSimple(); sortedSimple(); }
     cacheBars();
-    verbatim();
-    tuneDemo();
-    cardsParallax();
-    sideBranch();
-    relay();
-    marquee();
     ctaReveal();
   });
 
@@ -139,16 +132,19 @@
 
   function problemPinned() {
     const blocks = $$('.blk');
+    const first = 4; // the pile is never empty when the section arrives; the rest drop in as you scroll
+    const later = blocks.slice(first);
     const call = $('.stack__call');
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: '.problem__pin', start: 'top top', end: '+=170%', pin: true, scrub: 0.8,
-        onUpdate: (s) => { call.textContent = `Call ${Math.max(1, Math.round(s.progress * blocks.length))}`; },
+        onUpdate: (s) => { call.textContent = `Call ${Math.max(first, Math.round(first + s.progress * (blocks.length - first)))}`; },
       },
     });
     textIn('.problem__text > *');
-    tl.from('.stack__meter span', { scaleY: 0, ease: 'none', duration: blocks.length * 0.3 }, 0.2)
-      .from(blocks, { y: 50, scale: 0.92, autoAlpha: 0, rotateX: -40, transformOrigin: '50% 0%', stagger: 0.3, duration: 0.5, ease: 'back.out(1.6)' }, 0.2)
+    call.textContent = `Call ${first}`;
+    tl.fromTo('.stack__meter span', { scaleY: first / blocks.length }, { scaleY: 1, ease: 'none', duration: later.length * 0.3 }, 0)
+      .from(later, { y: 50, scale: 0.92, autoAlpha: 0, rotateX: -40, transformOrigin: '50% 0%', stagger: 0.3, duration: 0.5, ease: 'back.out(1.6)' }, 0)
       .to('.stack', { boxShadow: `0 0 0 1px ${token('--c-violet-a55')}, 0 40px 120px -40px ${token('--c-violet-a55')}`, duration: 0.6 }, '>-0.3');
   }
 
@@ -200,7 +196,7 @@
     tl.from('.lane', { autoAlpha: 0.25, scale: 0.96, stagger: 0.08, duration: 0.6 }, 0.2)
       .fromTo('.s--drop', { textDecorationColor: 'transparent', color: token('--c-silver-2') }, { textDecorationColor: token('--c-violet'), color: token('--c-silver-3'), duration: 0.4 }, 0.5);
     items.forEach((item, i) => {
-      const at = 0.9 + i * 0.32;
+      const at = 0.5 + i * 0.32;
       const src = $(`.s[data-src="${item.dataset.item}"]`);
       tl.fromTo(src, { color: token('--c-silver-2') }, { color: token('--c-violet-bright'), duration: 0.15 }, at)
         .fromTo(item,
@@ -212,94 +208,6 @@
 
   function sortedSimple() {
     gsap.from('.item', { y: 24, autoAlpha: 0, stagger: 0.08, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '.lanes', start: 'top 85%' } });
-  }
-
-  // ───────────────────────── 6 · quotes checked ─────────────────────────
-
-  function verbatim() {
-    gsap.fromTo('.verbatim__head', { clipPath: 'inset(0 100% 0 0)', x: -30 }, {
-      clipPath: 'inset(0 0% 0 0)', x: 0, ease: 'none',
-      scrollTrigger: { trigger: '.verbatim', start: 'top 80%', end: 'top 25%', scrub: true },
-    });
-    gsap.fromTo('.quote mark', { backgroundSize: '0% 100%' }, {
-      backgroundSize: '100% 100%', ease: 'none',
-      scrollTrigger: { trigger: '.quote', start: 'top 80%', end: 'top 40%', scrub: true },
-    });
-  }
-
-  // ───────────────────────── 7 · the slider plays itself once ─────────────────────────
-
-  function tuneDemo() {
-    if (!tune) return;
-    ScrollTrigger.create({
-      trigger: '.tune__demo', start: 'top 70%', once: true,
-      onEnter: () => {
-        const state = { v: 1 };
-        const tl = gsap.timeline({ delay: 0.6 });
-        tl.to(state, { v: 4, duration: 1.4, ease: 'power2.inOut', onUpdate: () => tune.set(Math.round(state.v)) })
-          .to(state, { v: 1, duration: 1.2, ease: 'power2.inOut', delay: 1, onUpdate: () => tune.set(Math.round(state.v)) });
-        tune.onUserInput(() => tl.kill());
-      },
-    });
-  }
-
-  // ───────────────────────── 8 · cards at three depths ─────────────────────────
-
-  function cardsParallax() {
-    $$('.card').forEach((card) => {
-      const depth = Number(card.dataset.depth) || 0.5;
-      gsap.fromTo(card, { y: 140 * depth, rotate: -4 * depth }, {
-        y: -140 * depth, rotate: 3 * depth, ease: 'none',
-        scrollTrigger: { trigger: '.asks', start: 'top bottom', end: 'bottom top', scrub: true },
-      });
-    });
-  }
-
-  // ───────────────────────── 9 · the side branch ─────────────────────────
-
-  function sideBranch() {
-    const draw = (path) => { const len = path.getTotalLength(); gsap.set(path, { strokeDasharray: len, strokeDashoffset: len }); return len; };
-    const main = $('.side__main');
-    const branch = $('.side__branch');
-    draw(main); draw(branch);
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.side', start: 'top 75%', end: 'center 45%', scrub: 0.8 } });
-    tl.to(main, { strokeDashoffset: 0, duration: 1, ease: 'none' }, 0)
-      .from('.side__dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.2 }, 0.35)
-      .to(branch, { strokeDashoffset: 0, duration: 0.9, ease: 'none' }, 0.4)
-      .from('.side__end', { scale: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'back.out(3)' }, 1.2)
-      .from('.side__t', { autoAlpha: 0, duration: 0.3, stagger: 0.2 }, 1.1);
-  }
-
-  // ───────────────────────── 10 · the relay ─────────────────────────
-
-  function relay() {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.relay__track', start: 'top 82%', end: 'top 35%', scrub: 0.8 } });
-    tl.fromTo('.relay__track', { '--draw': 0 }, { '--draw': 1, ease: 'none', duration: 1 }, 0)
-      .from('.relay__track li', { y: 30, autoAlpha: 0, stagger: 0.25, duration: 0.3 }, 0)
-      .from('.relay__node', { scale: 0, stagger: 0.25, duration: 0.25, ease: 'back.out(3)' }, 0.05);
-  }
-
-  // ───────────────────────── 11 · the marquee runs faster as you scroll ─────────────────────────
-
-  function marquee() {
-    const rows = $$('.marquee__row');
-    let boost = 0;
-    const skew = gsap.quickTo('.marquee', 'skewX', { duration: 0.5, ease: 'power3' });
-    ScrollTrigger.create({
-      trigger: '.own', start: 'top bottom', end: 'bottom top',
-      onUpdate: (s) => { boost = gsap.utils.clamp(-12, 12, s.getVelocity() / 250); skew(gsap.utils.clamp(-8, 8, s.getVelocity() / -300)); },
-    });
-    const state = rows.map((row, i) => ({ row, x: i ? -row.scrollWidth / 2 : 0, dir: i ? 1 : -1 }));
-    gsap.ticker.add((_, delta) => {
-      boost *= 0.94;
-      for (const s of state) {
-        const half = s.row.scrollWidth / 2;
-        s.x += s.dir * (0.6 + Math.abs(boost)) * (delta / 16);
-        if (s.x <= -half) s.x += half;
-        if (s.x >= 0) s.x -= half;
-        gsap.set(s.row, { x: s.x });
-      }
-    });
   }
 
   // ───────────────────────── 13 · install ─────────────────────────
@@ -336,33 +244,6 @@
       });
       el.classList.add('is-split');
     });
-  }
-
-  function initTune() {
-    const range = $('.tune__range');
-    if (!range) return null;
-    const out = $('.tune__value');
-    const count = $('.tune__count');
-    const items = $$('.tune__list li');
-    const listeners = [];
-    const apply = () => {
-      const v = Number(range.value);
-      range.style.setProperty('--pct', `${((v - 1) / 4) * 100}%`);
-      out.textContent = `${v}+`;
-      let shown = 0;
-      for (const li of items) {
-        const isOn = Number(li.dataset.importance) >= v;
-        li.classList.toggle('is-out', !isOn);
-        if (isOn) shown++;
-      }
-      count.textContent = shown === items.length ? `Showing all ${items.length} items` : `Showing ${shown} of ${items.length}. ${items.length - shown} below ${v} are hidden.`;
-    };
-    range.addEventListener('input', () => { listeners.forEach((fn) => fn()); apply(); });
-    apply();
-    return {
-      set(v) { range.value = String(v); apply(); },
-      onUserInput(fn) { listeners.push(fn); range.addEventListener('pointerdown', fn, { once: true }); },
-    };
   }
 
   function initCopy() {
