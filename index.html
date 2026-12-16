@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weftcode: your coding agent, without the noise</title>
+  <meta name="description" content="Weftcode runs Claude Code and Antigravity in VS Code, Antigravity, Cursor and Windsurf. It sends Claude a condensed history, keeps its cache for an hour, and sorts every reply into what needs you, what was built, findings, next steps and fixes." />
+  <meta property="og:title" content="Weftcode: your coding agent, without the noise" />
+  <meta property="og:description" content="Spend fewer tokens and read only what matters. Claude Code and Antigravity, in any VS Code-based editor." />
+  <meta property="og:image" content="assets/weftcode-logo.png" />
+  <meta name="theme-color" content="#0b0b0e" />
+  <link rel="icon" type="image/png" href="assets/weftcode-logo.png" />
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Animations hide some things before they play. If the script never runs, the page stays fully visible.
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__weftReady) document.documentElement.classList.remove('js'); }, 2500);
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="glow-cursor" aria-hidden="true"></div>
+  <div class="spine" aria-hidden="true"><span class="spine__fill"></span></div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="#top" aria-label="Weftcode, back to top">
+        <img src="assets/weftcode-logo.png" alt="" width="32" height="32" />
+        <span>Weftcode</span>
+      </a>
+      <nav class="nav__links" aria-label="Sections">
+        <a href="#story">How it saves</a>
+        <a href="#sorted">How it sorts</a>
+        <a href="#editor">In your editor</a>
+      </nav>
+      <a class="btn btn--small btn--primary" data-magnetic href="https://marketplace.visualstudio.com/items?itemName=weftcode.weftcode" target="_blank" rel="noopener">Install</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1 · Hero: tangled threads that straighten into the logo's rows as you scroll -->
+    <section class="hero" id="top">
+      <canvas class="loom" aria-hidden="true"></canvas>
+      <div class="hero__veil" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <img class="hero__mark" src="assets/weftcode-logo.png" alt="Weftcode logo" width="112" height="112" />
+        <h1 class="hero__title" data-split>Your coding agent, without the noise.</h1>
+        <p class="hero__lede">Claude Code or Antigravity: fewer tokens, only what matters.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" data-magnetic href="https://marketplace.visualstudio.com/items?itemName=weftcode.weftcode" target="_blank" rel="noopener">
+            <img src="assets/weftcode-logo.png" alt="" width="22" height="22" />Install for VS Code
+          </a>
+          <a class="btn btn--ghost" href="#story">See how it works</a>
+        </div>
+      </div>
+      <p class="hero__hint" aria-hidden="true"><span></span>scroll to weave</p>
+      <p class="hero__woven" aria-hidden="true">Tangled turns in. Sorted lists out.</p>
+    </section>
+
+    <!-- 2 · The problem: the history pile -->
+    <section class="problem" id="story">
+      <div class="container problem__pin">
+        <div class="problem__text">
+          <h2 class="h2">Every message re&#8209;sends everything.</h2>
+          <p class="lede">Claude Code replays the whole chat on every call: each prompt, every file it read, every command’s output, every step of narration. The pile grows with each turn, and every call carries all of it again.</p>
+          <p class="fact">One real first request, measured: <strong>7.4K</strong> characters of system prompt and <strong>43.8K</strong> of tool definitions, before your question.</p>
+        </div>
+        <figure class="stack" aria-label="The history Claude Code sends grows with each turn">
+          <div class="stack__meter" aria-hidden="true"><span></span></div>
+          <ol class="stack__list">
+            <li class="blk blk--prompt">You: add refresh token rotation</li>
+            <li class="blk blk--tool">Read src/auth/jwt.ts</li>
+            <li class="blk blk--out">412 lines of file contents</li>
+            <li class="blk blk--talk">Let me check the session schema…</li>
+            <li class="blk blk--tool">Read src/db/schema.ts</li>
+            <li class="blk blk--tool">Edit src/auth/jwt.ts</li>
+            <li class="blk blk--tool">Bash: pnpm test auth</li>
+            <li class="blk blk--out">Every line of test output</li>
+            <li class="blk blk--prompt">You: now the audit event</li>
+            <li class="blk blk--tool">Grep "auth.reuse_detected"</li>
+            <li class="blk blk--out">Search results, in full</li>
+            <li class="blk blk--talk">Now I’ll update the dashboard…</li>
+          </ol>
+          <figcaption class="stack__cap"><span class="stack__call">Call 1</span> carries everything above it.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3 · Cost, part one: processed history -->
+    <section class="condense">
+      <div class="container condense__pin">
+        <div class="condense__text">
+          <h2 class="h2">Each turn, kept in a few lines.</h2>
+          <p class="lede">From the second turn on, Weftcode hands Claude each earlier turn as one short entry: what you asked, its answer, and a log of what it read, ran and changed. Thinking and tool output stay out. The turn in progress is never touched.</p>
+        </div>
+        <div class="condense__stage" aria-label="A full turn condensed into one entry">
+          <div class="raw">
+            <p class="raw__label">The turn as Claude Code keeps it</p>
+            <div class="raw__lines" aria-hidden="true">
+              <span style="--w:92%"></span><span style="--w:64%"></span><span style="--w:81%"></span><span style="--w:47%"></span>
+              <span style="--w:88%"></span><span style="--w:72%"></span><span style="--w:95%"></span><span style="--w:58%"></span>
+              <span style="--w:83%"></span><span style="--w:69%"></span><span style="--w:90%"></span><span style="--w:52%"></span>
+              <span style="--w:77%"></span><span style="--w:86%"></span><span style="--w:61%"></span><span style="--w:94%"></span>
+            </div>
+          </div>
+          <div class="entry">
+            <p class="entry__label">The entry Claude gets next time</p>
+            <dl class="entry__body">
+              <dt>You asked</dt><dd>Add refresh token rotation.</dd>
+              <dt>Claude answered</dt><dd>Tokens now rotate on every refresh; reuse revokes the family.</dd>
+              <dt>Work log</dt><dd>Read jwt.ts and schema.ts. Edited 3 files. Ran pnpm test auth.</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · Cost, part two: the 1-hour cache -->
+    <section class="cache">
+      <div class="container cache__grid">
+        <div>
+          <h2 class="h2" data-reveal>Keep the cache for an hour.</h2>
+          <p class="lede" data-reveal>Weftcode asks Claude to keep the start of your conversation cached for an hour instead of five minutes. Every call that reuses it reads it back at a tenth of the input price.</p>
+        </div>
+        <figure class="bars" aria-label="Price of input tokens, relative to normal input">
+          <div class="bar">
+            <span class="bar__name">Normal input</span>
+            <span class="bar__track"><span class="bar__fill" style="--v:0.5"></span></span>
+            <span class="bar__val">1×</span>
+          </div>
+          <div class="bar">
+            <span class="bar__name">Writing the 1-hour cache, once</span>
+            <span class="bar__track"><span class="bar__fill bar__fill--dim" style="--v:1"></span></span>
+            <span class="bar__val">2×</span>
+          </div>
+          <div class="bar bar--hero">
+            <span class="bar__name">Reading it back, every call after</span>
+            <span class="bar__track"><span class="bar__fill bar__fill--violet" style="--v:0.05"></span></span>
+            <span class="bar__val">0.1×</span>
+          </div>
+          <figcaption>Anthropic’s prompt-cache prices, relative to normal input tokens.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5 · Accuracy: a reply pulled apart into categories -->
+    <section class="sorted" id="sorted">
+      <div class="container sorted__pin">
+        <div class="sorted__head">
+          <h2 class="h2">Every reply, sorted.</h2>
+          <p class="lede">When a turn ends, its reply is sorted into what needs you, what was built, findings, next steps and fixes. Narration is dropped. The original is always one click away.</p>
+        </div>
+        <div class="sorted__stage">
+          <figure class="reply" aria-label="Example reply, as Claude wrote it">
+            <figcaption>Example reply, as Claude wrote it</figcaption>
+            <p>
+              <span class="s s--drop">Let me read the auth module first.</span>
+              <span class="s" data-src="f1">Tokens now rotate on every refresh, and reusing an old token revokes its whole family.</span>
+              <span class="s" data-src="b1">Added refresh_family_id and revoked_at columns to sessions, with a composite index.</span>
+              <span class="s" data-src="b2">Lookup and rotation run in one transaction in src/auth/jwt.ts.</span>
+              <span class="s s--drop">Now I’ll run the tests.</span>
+              <span class="s" data-src="x2">My first run failed: pnpm: command “tset” not found.</span>
+              <span class="s" data-src="x1">verifyRefreshToken() accepted tokens whose session was already revoked.</span>
+              <span class="s" data-src="n1">Next, rotate signing keys with a 15-minute overlap window.</span>
+              <span class="s" data-src="u1">Want me to add the audit event to the admin dashboard too?</span>
+            </p>
+          </figure>
+          <div class="lanes">
+            <section class="lane lane--needs" aria-label="Needs you">
+              <h3>Needs you</h3>
+              <article class="item" data-item="u1"><strong>Add the audit event to the dashboard?</strong></article>
+            </section>
+            <section class="lane" aria-label="What it built">
+              <h3>What it built</h3>
+              <article class="item" data-item="b1"><strong>Family columns on sessions</strong></article>
+              <article class="item" data-item="b2"><strong>Atomic token rotation</strong></article>
+            </section>
+            <section class="lane" aria-label="Findings">
+              <h3>Findings</h3>
+              <article class="item" data-item="f1"><strong>Reuse revokes the whole family</strong></article>
+            </section>
+            <section class="lane" aria-label="What's next">
+              <h3>What’s next</h3>
+              <article class="item" data-item="n1"><strong>Overlap window for key rotation</strong></article>
+            </section>
+            <section class="lane" aria-label="Bugs and fixes">
+              <h3>Bugs &amp; fixes</h3>
+              <article class="item" data-item="x1"><strong>Revoked tokens were never checked</strong></article>
+              <article class="item item--folded" data-item="x2"><strong>Fixed one of its own mistakes</strong></article>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · Accuracy: quotes checked word for word -->
+    <section class="verbatim">
+      <div class="container verbatim__inner">
+        <h2 class="display verbatim__head">No words put in Claude’s mouth.</h2>
+        <div class="verbatim__grid">
+          <p class="lede" data-reveal>Every sorted item carries a quote copied from the turn. Weftcode searches for each one in what Claude actually wrote, and any quote it can’t find is labelled as the sorter’s own wording.</p>
+          <blockquote class="quote" data-reveal>
+            <p><mark>“Lookup and rotation run in one transaction in src/auth/jwt.ts.”</mark></p>
+            <footer>Found word for word in the turn</footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · Accuracy: importance sliders, live -->
+    <section class="tune" id="features">
+      <div class="container tune__grid">
+        <div>
+          <h2 class="h2" data-reveal>Turn the noise down.</h2>
+          <p class="lede" data-reveal>Each category has an importance slider from 1 to 5. Slide it and the trivia goes. Try it on an example reply.</p>
+        </div>
+        <div class="tune__demo" data-reveal>
+          <label class="tune__control">
+            <span>Show importance</span>
+            <input type="range" min="1" max="5" step="1" value="1" class="tune__range" aria-describedby="tune-count" />
+            <output class="tune__value">1+</output>
+          </label>
+          <ul class="tune__list">
+            <li data-importance="5"><span class="imp">5</span>Add the audit event to the dashboard?</li>
+            <li data-importance="5"><span class="imp">5</span>Atomic token rotation</li>
+            <li data-importance="4"><span class="imp">4</span>Family columns on sessions</li>
+            <li data-importance="4"><span class="imp">4</span>Revoked tokens were never checked</li>
+            <li data-importance="3"><span class="imp">3</span>Overlap window for key rotation</li>
+            <li data-importance="2"><span class="imp">2</span>16 existing session specs still pass</li>
+            <li data-importance="1"><span class="imp">1</span>Fixed a typo in its own test command</li>
+          </ul>
+          <p class="tune__count" id="tune-count" aria-live="polite">Showing all 7 items</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · Control: cards at three depths -->
+    <section class="asks">
+      <div class="container asks__grid">
+        <div class="asks__text">
+          <h2 class="h2" data-reveal>It asks. You answer, right there.</h2>
+          <p class="lede" data-reveal>Questions, plans to approve and permission requests show up as cards the moment Claude asks. Only you can answer them, and a dot on the tab says one is waiting.</p>
+          <ul class="modes" data-reveal aria-label="Permission levels">
+            <li>Full access</li><li>Read + Edit</li><li>Ask before shell</li><li>Read-only</li>
+          </ul>
+        </div>
+        <div class="asks__cards">
+          <div class="card card--q" data-depth="0.6">
+            <p class="card__title">Claude has a question</p>
+            <p class="card__body">Which token store should rotation use?</p>
+            <div class="card__opts"><span class="opt opt--on">Postgres</span><span class="opt">Redis</span></div>
+          </div>
+          <div class="card card--plan" data-depth="1.1">
+            <p class="card__title">Claude’s plan is ready for review</p>
+            <ol class="card__list"><li>Add family columns</li><li>Rotate in one transaction</li><li>Revoke on reuse</li></ol>
+            <div class="card__opts"><span class="opt opt--primary">Approve plan</span><span class="opt">Keep planning</span></div>
+          </div>
+          <div class="card card--perm" data-depth="0.25">
+            <p class="card__title">Claude wants to run a command</p>
+            <code class="card__code">pnpm test auth</code>
+            <div class="card__opts"><span class="opt opt--primary">Allow</span><span class="opt">Always allow</span><span class="opt">Deny</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 · Accuracy: Side Ask keeps the main thread clean -->
+    <section class="side">
+      <div class="container side__grid">
+        <svg class="side__art" viewBox="0 0 600 420" role="img" aria-label="A side question branches off the main chat and never joins it again">
+          <path class="side__main" d="M40 360 C 200 360, 300 360, 560 360" />
+          <path class="side__branch" d="M220 360 C 260 360, 300 300, 330 230 S 420 90, 540 80" />
+          <circle class="side__dot" cx="220" cy="360" r="7" />
+          <circle class="side__end" cx="540" cy="80" r="10" />
+          <text x="40" y="398" class="side__t">main chat</text>
+          <text x="420" y="58" class="side__t side__t--v">side question</text>
+        </svg>
+        <div>
+          <h2 class="h2" data-reveal>Ask on the side.</h2>
+          <p class="lede" data-reveal>Quick questions go to an off-record drawer, answered with the chat’s full context. Nothing comes back into the main chat, so Claude’s working context stays on your task.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · Never blocked: the switch at Claude's limit -->
+    <section class="relay">
+      <div class="container">
+        <h2 class="h2" data-reveal>Hit the limit. Keep going.</h2>
+        <p class="lede relay__lede" data-reveal>When Claude Code stops at its usage limit, the chat moves to Google’s Antigravity with everything so far and runs your request again. After the reset, your next message goes back to Claude.</p>
+        <ol class="relay__track">
+          <li><span class="relay__node"></span><strong>Claude Code</strong>working on your request</li>
+          <li><span class="relay__node relay__node--warn"></span><strong>Usage limit</strong>reached mid-turn</li>
+          <li><span class="relay__node relay__node--violet"></span><strong>Antigravity</strong>picks up the chat so far</li>
+          <li><span class="relay__node"></span><strong>Back to Claude</strong>after the limit resets</li>
+        </ol>
+        <p class="note" data-reveal>Needs the Antigravity CLI, agy. It can be turned off in Settings.</p>
+      </div>
+    </section>
+
+    <!-- 11 · Ownership: every token on your machine -->
+    <section class="own">
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__row"><span>every prompt</span><img src="assets/weftcode-logo.png" alt="" /><span>every tool call</span><img src="assets/weftcode-logo.png" alt="" /><span>every token</span><img src="assets/weftcode-logo.png" alt="" /><span>every prompt</span><img src="assets/weftcode-logo.png" alt="" /><span>every tool call</span><img src="assets/weftcode-logo.png" alt="" /><span>every token</span><img src="assets/weftcode-logo.png" alt="" /></div>
+        <div class="marquee__row marquee__row--rev"><span>request</span><img src="assets/weftcode-logo.png" alt="" /><span>response</span><img src="assets/weftcode-logo.png" alt="" /><span>usage</span><img src="assets/weftcode-logo.png" alt="" /><span>request</span><img src="assets/weftcode-logo.png" alt="" /><span>response</span><img src="assets/weftcode-logo.png" alt="" /><span>usage</span><img src="assets/weftcode-logo.png" alt="" /></div>
+      </div>
+      <div class="container own__grid">
+        <div>
+          <h2 class="h2" data-reveal>Every token, yours to inspect.</h2>
+          <p class="lede" data-reveal>A local proxy on 127.0.0.1 records each API call with its request, response and token use, as plain files on your machine. Headers, and so your key, are never logged.</p>
+        </div>
+        <aside class="own__note" data-reveal>
+          <h3>What leaves your machine</h3>
+          <p>Your chats go to Anthropic, as with Claude Code. With Antigravity installed, sorting, Side Ask and the switch at the limit send the chat to Google.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 12 · In the editor -->
+    <section class="editor" id="editor">
+      <div class="container">
+        <h2 class="h2" data-reveal>Lives where you code.</h2>
+        <div class="bento">
+          <article class="tile tile--wide" data-reveal>
+            <h3>Add Selection to Chat</h3>
+            <p>Select code and press <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd> (<kbd>Cmd</kbd><kbd>Alt</kbd><kbd>L</kbd> on a Mac) to drop it in the composer.</p>
+          </article>
+          <article class="tile" data-reveal>
+            <h3>View diff</h3>
+            <p>Any changed file opens in the editor’s own diff.</p>
+          </article>
+          <article class="tile tile--wide" data-reveal>
+            <h3>Two agents, any VS Code editor</h3>
+            <p>Chat with Claude Code or Antigravity. Install it in VS Code, Antigravity, Cursor, Windsurf or VSCodium.</p>
+          </article>
+          <article class="tile" data-reveal>
+            <h3>Your theme</h3>
+            <p>Follows your editor’s light or dark theme.</p>
+          </article>
+          <article class="tile" data-reveal>
+            <h3>Keeps running</h3>
+            <p>Close the tab and the chat carries on. Reopen to pick it up.</p>
+          </article>
+          <article class="tile tile--wide" data-reveal>
+            <h3>Brings your chats</h3>
+            <p>Offers once to import the Claude Code chats already on your computer, and continues any of them where it left off.</p>
+          </article>
+        </div>
+        <p class="note" data-reveal>Needs Claude Code installed. Sign in with an API key, or use your existing claude login. The Antigravity CLI, agy, is optional: it adds Antigravity chats, reply sorting and Side Ask.</p>
+      </div>
+    </section>
+
+    <!-- 13 · Install -->
+    <section class="cta" id="install">
+      <div class="cta__glow" aria-hidden="true"></div>
+      <div class="container cta__inner">
+        <img class="cta__mark" src="assets/weftcode-logo.png" alt="" width="96" height="96" />
+        <h2 class="display cta__head" data-split>Weave it in.</h2>
+        <p class="lede">Install Weftcode from the Visual Studio Marketplace.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--big" data-magnetic href="https://marketplace.visualstudio.com/items?itemName=weftcode.weftcode" target="_blank" rel="noopener">
+            <img src="assets/weftcode-logo.png" alt="" width="24" height="24" />Get Weftcode
+          </a>
+          <button class="cmd" type="button" data-copy="ext install weftcode.weftcode" aria-label="Copy the install command">
+            <code>ext install weftcode.weftcode</code><span class="cmd__state">Copy</span>
+          </button>
+        </div>
+        <p class="note">Paste the command into VS Code’s Quick Open (<kbd>Ctrl</kbd><kbd>P</kbd>).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a class="brand" href="#top" aria-label="Weftcode, back to top">
+        <img src="assets/weftcode-logo.png" alt="" width="28" height="28" />
+        <span>Weftcode</span>
+      </a>
+      <a class="footer__link" href="https://marketplace.visualstudio.com/items?itemName=weftcode.weftcode" target="_blank" rel="noopener">Visual Studio Marketplace</a>
+      <p class="footer__legal">Weftcode is an independent extension. Claude and Claude Code are Anthropic’s; Antigravity is Google’s; other editor names belong to their owners.</p>
+    </div>
+  </footer>
+
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="main.js" defer></script>
+</body>
+</html>
