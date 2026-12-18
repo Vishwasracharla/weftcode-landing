@@ -18,6 +18,7 @@
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+  initWaves();
   const loom = initLoom();
 
   const { gsap, ScrollTrigger, Lenis } = window;
@@ -52,8 +53,8 @@
     progressSpine();
     if (finePointer) { cursorGlow(); magnetic(); }
     reveals();
-    if (wide) { problemPinned(); condensePinned(); sortedPinned(); }
-    else { problemSimple(); condenseSimple(); sortedSimple(); }
+    if (wide) { sortedPinned(); problemPinned(); condensePinned(); }
+    else { sortedSimple(); problemSimple(); condenseSimple(); }
     cacheBars();
     ctaReveal();
   });
@@ -67,6 +68,7 @@
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     tl.from('.nav', { y: -30, autoAlpha: 0, duration: 1.2 }, 0.2)
       .from('.hero__mark', { scale: 0.3, rotate: -35, autoAlpha: 0, duration: 1.6 }, 0)
+      .from('.hero__kicker', { y: 20, autoAlpha: 0, duration: 1 }, 0.1)
       .from('.hero__title .split-char', { yPercent: 115, rotate: 10, autoAlpha: 0, duration: 1.3, stagger: 0.022 }, 0.15)
       .from('.hero__lede', { y: 26, autoAlpha: 0, duration: 1.1 }, 0.65)
       .from('.hero__actions > *', { y: 26, autoAlpha: 0, duration: 1.1, stagger: 0.09 }, 0.75)
@@ -85,6 +87,11 @@
       .to('.hero__inner', { yPercent: -16, scale: 0.94, autoAlpha: 0, duration: 0.4, ease: 'none' }, 0)
       .fromTo('.hero__woven', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: 'power2.out' }, 0.7)
       .to({}, { duration: 0.1 });
+  }
+
+  /** Pin at the top, unless the block is taller than the screen: then pin once its bottom is in view, so nothing is cut off. */
+  function fitStart(selector) {
+    return $(selector).offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top';
   }
 
   function textIn(selector) {
@@ -137,7 +144,7 @@
     const call = $('.stack__call');
     const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: '.problem__pin', start: 'top top', end: '+=170%', pin: true, scrub: 0.8,
+        trigger: '.problem__pin', start: () => fitStart('.problem__pin'), end: '+=170%', pin: true, scrub: 0.8, invalidateOnRefresh: true,
         onUpdate: (s) => { call.textContent = `Call ${Math.max(first, Math.round(first + s.progress * (blocks.length - first)))}`; },
       },
     });
@@ -156,7 +163,7 @@
 
   function condensePinned() {
     const lines = $$('.raw__lines span');
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.condense__pin', start: 'top top', end: '+=150%', pin: true, scrub: 0.8 } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.condense__pin', start: () => fitStart('.condense__pin'), invalidateOnRefresh: true, end: '+=150%', pin: true, scrub: 0.8 } });
     textIn('.condense__text > *');
     tl.to(lines, { scaleX: 0.08, autoAlpha: 0.25, stagger: { each: 0.06, from: 'end' }, duration: 0.5, ease: 'power2.in' }, 0.5)
       .to('.raw', { scale: 0.9, autoAlpha: 0.35, duration: 0.6 }, 1.3)
@@ -191,7 +198,7 @@
 
   function sortedPinned() {
     const items = $$('.item');
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.sorted__pin', start: 'top top', end: '+=220%', pin: true, scrub: 1, invalidateOnRefresh: true } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.sorted__pin', start: () => fitStart('.sorted__pin'), end: '+=220%', pin: true, scrub: 1, invalidateOnRefresh: true } });
     textIn('.sorted__head > *');
     tl.from('.lane', { autoAlpha: 0.25, scale: 0.96, stagger: 0.08, duration: 0.6 }, 0.2)
       .fromTo('.s--drop', { textDecorationColor: 'transparent', color: token('--c-silver-2') }, { textDecorationColor: token('--c-violet'), color: token('--c-silver-3'), duration: 0.4 }, 0.5);
@@ -227,11 +234,15 @@
   function splitHeads() {
     $$('[data-split]').forEach((el) => {
       const text = el.textContent.trim();
+      const hl = (el.dataset.hl || '').split(' ').filter(Boolean);
+      const words = text.split(' ');
+      const hlStart = hl.length ? words.findIndex((_, i) => hl.every((h, k) => words[i + k] === h)) : -1;
+      const breakAt = el.dataset.break ? words.indexOf(el.dataset.break) : -1;
       el.setAttribute('aria-label', text);
       el.textContent = '';
       text.split(' ').forEach((word, i, all) => {
         const w = document.createElement('span');
-        w.className = 'split-word';
+        w.className = 'split-word' + (hlStart >= 0 && i >= hlStart && i < hlStart + hl.length ? ' is-hl' : '');
         w.setAttribute('aria-hidden', 'true');
         for (const ch of word) {
           const c = document.createElement('span');
@@ -239,8 +250,9 @@
           c.textContent = ch;
           w.append(c);
         }
+        if (i === breakAt) el.append(document.createElement('br'));
         el.append(w);
-        if (i < all.length - 1) el.append(' ');
+        if (i < all.length - 1 && i + 1 !== breakAt) el.append(' ');
       });
       el.classList.add('is-split');
     });
@@ -263,6 +275,52 @@
    * Weft threads drawn on a canvas. At order 0 they wander and part around the pointer; as order goes to 1
    * (the hero scrolling away) they straighten and gather into three bright rows with checks, like the logo.
    */
+  /** Glowing wave ribbons: a sheet of lines drifting over a perspective, drawn on every .waves canvas. */
+  function initWaves() {
+    const rigs = $$('.waves').map((canvas) => ({ canvas, ctx: canvas.getContext('2d'), w: 0, h: 0, visible: true, band: canvas.classList.contains('waves--band') }));
+    if (!rigs.length) return;
+    const bright = token('--c-violet-bright');
+    const deep = token('--c-violet');
+    const LINES = 30;
+    let time = 0;
+    const size = (r) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      r.w = r.canvas.clientWidth; r.h = r.canvas.clientHeight;
+      r.canvas.width = Math.round(r.w * dpr); r.canvas.height = Math.round(r.h * dpr);
+      r.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const draw = (r) => {
+      const { ctx, w, h } = r;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < LINES; i++) {
+        const v = i / (LINES - 1);
+        const amp = h * 0.11 * (0.35 + v);
+        const base = h * (0.3 + 0.62 * Math.pow(v, 1.3));
+        ctx.beginPath();
+        for (let x = 0; x <= w + 14; x += 14) {
+          const u = x / w;
+          const swoop = r.band ? 0 : -h * 0.42 * Math.pow(Math.abs(u - 0.5) * 2, 2.4) * (1 - v * 0.45);
+          const y = base + swoop + amp * Math.sin(u * 4.2 + time * 0.55 + v * 3.1) + amp * 0.4 * Math.sin(u * 9 - time * 0.4 + v * 5);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = i % 4 === 0 ? bright : deep;
+        ctx.globalAlpha = 0.12 + 0.5 * (1 - v) * (i % 4 === 0 ? 1 : 0.7);
+        ctx.shadowColor = deep;
+        ctx.shadowBlur = i % 4 === 0 ? 10 : 0;
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { rigs.find((r) => r.canvas === e.target).visible = e.isIntersecting; }));
+    rigs.forEach((r) => { size(r); io.observe(r.canvas); });
+    window.addEventListener('resize', () => rigs.forEach((r) => { size(r); if (prefersReduced) draw(r); }));
+    if (prefersReduced) { rigs.forEach(draw); return; }
+    const loop = () => { time += 0.016; rigs.forEach((r) => { if (r.visible) draw(r); }); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+
   function initLoom() {
     const canvas = $('.loom');
     const ctx = canvas?.getContext('2d');
@@ -337,18 +395,23 @@
         }
         ctx.strokeStyle = colors[t.color];
         ctx.globalAlpha = t.alpha * (0.55 + 0.45 * o) * (o > 0.9 ? 0.6 : 1);
-        ctx.lineWidth = t.width + o * 1.4;
+        ctx.lineWidth = t.width + o * 2.2;
+        ctx.shadowColor = colors.deep;
+        ctx.shadowBlur = 16 * smooth(0.45, 1, o);
         ctx.stroke();
       }
 
+      ctx.shadowBlur = 0;
       // the logo's checks, drawn in as the rows settle
       const checkAlpha = smooth(0.6, 1, o);
       if (checkAlpha > 0) {
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = checkAlpha;
         ctx.strokeStyle = colors.violet;
-        ctx.lineWidth = 9;
+        ctx.lineWidth = 12;
         ctx.lineJoin = 'round';
+        ctx.shadowColor = colors.deep;
+        ctx.shadowBlur = 30;
         const s = gap * 0.32;
         for (let r = 0; r < 3; r++) {
           const y = cy + (r - 1) * gap;
@@ -360,6 +423,7 @@
           ctx.stroke();
         }
       }
+      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
     };
 
